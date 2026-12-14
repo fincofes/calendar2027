@@ -12,26 +12,21 @@
   <div class="brand">FINMEDIA · FINCOFES</div>
   <h1>LỊCH NĂM 2027</h1>
   <p>Năm Đinh Mùi · Lịch Âm – Dương</p>
-  <p class="tagline">Để bàn làm việc & Làm quà tặng</p>
 </header>
 
 <main>
   <section class="control-card">
-    <h2>Thêm ảnh của bạn</h2>
-    <p>Chọn ảnh, nó sẽ hiện ở đầu mỗi tờ lịch để in ra</p>
-    <input type="file" id="photoInput" accept="image/*">
-    <div class="preview-wrap">
-      <img id="previewImg" alt="Ảnh lịch">
+    <h2>📸 Tải ảnh cho từng tháng</h2>
+    <p>Chọn ảnh riêng cho từng tháng, hoặc để trống nếu không muốn ảnh</p>
+    
+    <div class="month-upload-grid" id="uploadGrid">
+      <!-- Sẽ tự tạo 12 ô chọn ảnh cho 12 tháng -->
     </div>
-
+    
     <div class="buttons">
       <button id="printBtn">🖨️ In / Lưu PDF</button>
-      <button id="resetBtn">↺ Xóa ảnh</button>
+      <button id="resetAllBtn">↺ Xóa tất cả ảnh</button>
     </div>
-
-    <p class="note">
-      Dữ liệu tham khảo theo giờ Việt Nam GMT+7. Ngày nghỉ lễ chính thức sẽ theo thông báo của Chính phủ.
-    </p>
   </section>
 
   <section class="calendar" id="calendar"></section>
@@ -42,6 +37,6 @@
   <p>© 2027. All rights reserved.</p>
 </footer>
 
-<script type="module" src="app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
