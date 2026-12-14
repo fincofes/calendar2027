@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch 2027 Âm Dương | FinMedia - FinCofes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">FINMEDIA · FINCOFES</div>
+  <h1>LỊCH NĂM 2027</h1>
+  <p>Năm Đinh Mùi · Lịch Âm – Dương</p>
+  <p class="tagline">Để bàn làm việc & Làm quà tặng</p>
+</header>
+
+<main>
+  <section class="control-card">
+    <h2>Thêm ảnh của bạn</h2>
+    <p>Chọn ảnh, nó sẽ hiện ở đầu mỗi tờ lịch để in ra</p>
+    <input type="file" id="photoInput" accept="image/*">
+    <div class="preview-wrap">
+      <img id="previewImg" alt="Ảnh lịch">
+    </div>
+
+    <div class="buttons">
+      <button id="printBtn">🖨️ In / Lưu PDF</button>
+      <button id="resetBtn">↺ Xóa ảnh</button>
+    </div>
+
+    <p class="note">
+      Dữ liệu tham khảo theo giờ Việt Nam GMT+7. Ngày nghỉ lễ chính thức sẽ theo thông báo của Chính phủ.
+    </p>
+  </section>
+
+  <section class="calendar" id="calendar"></section>
+</main>
+
+<footer>
+  <p>Thiết kế bởi <strong>FinMedia</strong> – <strong>FinCofes</strong></p>
+  <p>© 2027. All rights reserved.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
