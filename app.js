@@ -12,26 +12,24 @@ const monthNames = [
 const weekNames = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
 // === DỮ LIỆU LỊCH ÂM 2027 ===
-// [ngày âm của ngày 1 dương, tổng ngày trong tháng]
 const lunarStart = [
-  [24, 31],  // T1
-  [1, 28],   // T2
-  [2, 31],   // T3
-  [3, 30],   // T4
-  [4, 31],   // T5
-  [5, 30],   // T6
-  [6, 31],   // T7
-  [7, 31],   // T8
-  [8, 30],   // T9
-  [9, 31],   // T10
-  [10, 30],  // T11
-  [10, 31]   // T12
+  [24, 31], [1, 28], [2, 31], [3, 30],
+  [4, 31], [5, 30], [6, 31], [7, 31],
+  [8, 30], [9, 31], [10, 30], [10, 31]
 ];
 
-// Lưu ảnh cho từng tháng
-let monthPhotos = {};
+// Lưu ảnh & tỷ lệ zoom cho từng tháng
+let monthData = {};
 
-// Tạo giao diện tải ảnh cho từng tháng
+// Khởi tạo dữ liệu 12 tháng
+for (let m = 0; m < 12; m++) {
+  monthData[m] = {
+    image: null,
+    scale: 1.0
+  };
+}
+
+// Tạo giao diện tải ảnh + thanh trượt điều chỉnh kích thước
 function buildUploadGrid() {
   uploadGrid.innerHTML = "";
   for (let m = 0; m < 12; m++) {
@@ -40,21 +38,43 @@ function buildUploadGrid() {
     div.innerHTML = `
       <label>${monthNames[m]}</label>
       <input type="file" accept="image/*" data-month="${m}" class="month-input">
+      <div class="range-label">Kích thước ảnh</div>
+      <input type="range" min="100" max="300" value="100" data-month="${m}" class="scale-slider">
+      <div class="range-label" id="scaleValue-${m}">100%</div>
     `;
     uploadGrid.appendChild(div);
   }
 
-  // Lắng nghe sự kiện tải ảnh
+  // Xử lý tải ảnh
   document.querySelectorAll(".month-input").forEach(input => {
     input.addEventListener("change", function () {
       const m = parseInt(this.dataset.month);
       const file = this.files[0];
       if (file) {
-        monthPhotos[m] = URL.createObjectURL(file);
+        monthData[m].image = URL.createObjectURL(file);
         renderCalendar();
       }
     });
   });
+
+  // Xử lý thanh trượt điều chỉnh kích thước
+  document.querySelectorAll(".scale-slider").forEach(slider => {
+    slider.addEventListener("input", function () {
+      const m = parseInt(this.dataset.month);
+      const value = parseInt(this.value);
+      monthData[m].scale = value / 100;
+      document.getElementById(`scaleValue-${m}`).textContent = value + "%";
+      updatePhotoScale(m);
+    });
+  });
+}
+
+// Cập nhật tỷ lệ ảnh ngay lập tức
+function updatePhotoScale(monthIdx) {
+  const img = document.querySelector(`.month-photo[data-month="${monthIdx}"]`);
+  if (img) {
+    img.style.transform = `scale(${monthData[monthIdx].scale})`;
+  }
 }
 
 // Tính ngày âm
@@ -78,22 +98,23 @@ function renderCalendar() {
   calendarEl.innerHTML = "";
 
   for (let m = 0; m < 12; m++) {
-    const monthNumber = m + 1;
     const firstDayOfWeek = new Date(2027, m, 1).getDay();
     const totalDays = lunarStart[m][1];
-    const photoSrc = monthPhotos[m] || "";
+    const data = monthData[m];
 
     const monthDiv = document.createElement("div");
     monthDiv.className = "month";
 
     let html = "";
     
-    // Ảnh phía trên — to và chiếm nhiều không gian
-    if (photoSrc) {
-      html += `<img class="month-photo" src="${photoSrc}" alt="${monthNames[m]}">`;
+    // Khung ảnh với scale điều chỉnh được
+    html += `<div class="month-photo-container">`;
+    if (data.image) {
+      html += `<img class="month-photo" data-month="${m}" src="${data.image}" alt="${monthNames[m]}" style="transform: scale(${data.scale});">`;
     } else {
-      html += `<div class="month-photo" style="display:flex;align-items:center;justify-content:center;color:#aaa;font-size:14px;">Thêm ảnh cho ${monthNames[m]}</div>`;
+      html += `<div class="month-photo-placeholder">Thêm ảnh cho ${monthNames[m]}</div>`;
     }
+    html += `</div>`;
 
     html += `
       <div class="month-content">
@@ -114,7 +135,7 @@ function renderCalendar() {
       html += `<td></td>`;
     }
 
-    // Tạo từng ngày — CHỈ HIỂN THỊ NGÀY DƯƠNG + NGÀY ÂM, KHÔNG CÓ TÊN LỄ
+    // Tạo từng ngày
     for (let d = 1; d <= totalDays; d++) {
       const cellPos = firstDayOfWeek + d - 1;
       if (cellPos % 7 === 0 && d !== 1) {
@@ -154,8 +175,12 @@ printBtn.addEventListener("click", function () {
 
 // Nút xóa tất cả ảnh
 resetAllBtn.addEventListener("click", function () {
-  monthPhotos = {};
-  document.querySelectorAll(".month-input").forEach(input => input.value = "");
+  for (let m = 0; m < 12; m++) {
+    monthData[m].image = null;
+    monthData[m].scale = 1.0;
+    document.querySelector(`.scale-slider[data-month="${m}"]`).value = 100;
+    document.getElementById(`scaleValue-${m}`).textContent = "100%";
+  }
   renderCalendar();
 });
 
