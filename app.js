@@ -1,8 +1,7 @@
 const calendarEl = document.getElementById("calendar");
-const photoInput = document.getElementById("photoInput");
-const previewImg = document.getElementById("previewImg");
+const uploadGrid = document.getElementById("uploadGrid");
 const printBtn = document.getElementById("printBtn");
-const resetBtn = document.getElementById("resetBtn");
+const resetAllBtn = document.getElementById("resetAllBtn");
 
 const monthNames = [
   "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4",
@@ -12,42 +11,51 @@ const monthNames = [
 
 const weekNames = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
-// === DỮ LIỆU LỊCH ÂM NĂM 2027 — ĐÃ ĐỐI CHIẾU CHUẨN ===
-// Mỗi tháng: [ngày âm của ngày 1 dương, tổng ngày trong tháng]
+// === DỮ LIỆU LỊCH ÂM 2027 ===
+// [ngày âm của ngày 1 dương, tổng ngày trong tháng]
 const lunarStart = [
-  [24, 31],  // T1: 1/1 = 24/11 âm, 31 ngày
-  [1, 28],   // T2: 1/2 = 1/1 âm, 28 ngày
-  [2, 31],   // T3: 1/3 = 2/2 âm, 31 ngày
-  [3, 30],   // T4: 1/4 = 3/3 âm, 30 ngày
-  [4, 31],   // T5: 1/5 = 4/4 âm, 31 ngày
-  [5, 30],   // T6: 1/6 = 5/5 âm, 30 ngày
-  [6, 31],   // T7: 1/7 = 6/6 âm, 31 ngày
-  [7, 31],   // T8: 1/8 = 7/7 âm, 31 ngày
-  [8, 30],   // T9: 1/9 = 8/8 âm, 30 ngày
-  [9, 31],   // T10: 1/10 = 9/9 âm, 31 ngày
-  [10, 30],  // T11: 1/11 = 10/10 âm, 30 ngày
-  [10, 31]   // T12: 1/12 = 10/11 âm, 31 ngày
+  [24, 31],  // T1
+  [1, 28],   // T2
+  [2, 31],   // T3
+  [3, 30],   // T4
+  [4, 31],   // T5
+  [5, 30],   // T6
+  [6, 31],   // T7
+  [7, 31],   // T8
+  [8, 30],   // T9
+  [9, 31],   // T10
+  [10, 30],  // T11
+  [10, 31]   // T12
 ];
 
-const lunarMonthNames = [
-  "Tháng 11", "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5",
-  "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"
-];
+// Lưu ảnh cho từng tháng
+let monthPhotos = {};
 
-// Ngày lễ quan trọng
-const holidays = {
-  "1-1": "Tết Dương Lịch",
-  "2-6": "Tết Nguyên Đán",
-  "2-7": "Mùng 2 Tết",
-  "2-8": "Mùng 3 Tết",
-  "4-16": "Giỗ Tổ Hùng Vương",
-  "5-1": "Ngày Quốc tế Lao động",
-  "6-1": "Ngày Quốc tế Trẻ Em",
-  "9-2": "Ngày Quốc Khánh",
-  "12-25": "Lễ Giáng Sinh"
-};
+// Tạo giao diện tải ảnh cho từng tháng
+function buildUploadGrid() {
+  uploadGrid.innerHTML = "";
+  for (let m = 0; m < 12; m++) {
+    const div = document.createElement("div");
+    div.className = "month-upload-item";
+    div.innerHTML = `
+      <label>${monthNames[m]}</label>
+      <input type="file" accept="image/*" data-month="${m}" class="month-input">
+    `;
+    uploadGrid.appendChild(div);
+  }
 
-let selectedPhoto = "";
+  // Lắng nghe sự kiện tải ảnh
+  document.querySelectorAll(".month-input").forEach(input => {
+    input.addEventListener("change", function () {
+      const m = parseInt(this.dataset.month);
+      const file = this.files[0];
+      if (file) {
+        monthPhotos[m] = URL.createObjectURL(file);
+        renderCalendar();
+      }
+    });
+  });
+}
 
 // Tính ngày âm
 function getLunarDay(monthIdx, daySolar) {
@@ -55,7 +63,6 @@ function getLunarDay(monthIdx, daySolar) {
   let lunarDay = startLunarDay + daySolar - 1;
   let lunarMonth = monthIdx + 1;
   
-  // Qua tháng âm mới
   if (monthIdx === 0 && lunarDay > 30) {
     lunarDay -= 30;
     lunarMonth = 1;
@@ -74,16 +81,26 @@ function renderCalendar() {
     const monthNumber = m + 1;
     const firstDayOfWeek = new Date(2027, m, 1).getDay();
     const totalDays = lunarStart[m][1];
+    const photoSrc = monthPhotos[m] || "";
 
     const monthDiv = document.createElement("div");
     monthDiv.className = "month";
 
-    let html = `
-      <img class="month-photo" id="photo-${m}" src="${selectedPhoto}" alt="Ảnh lịch">
-      <h3>${monthNames[m]} / 2027</h3>
-      <div class="lunar-year">Năm Đinh Mùi</div>
-      <table>
-        <tr>
+    let html = "";
+    
+    // Ảnh phía trên — to và chiếm nhiều không gian
+    if (photoSrc) {
+      html += `<img class="month-photo" src="${photoSrc}" alt="${monthNames[m]}">`;
+    } else {
+      html += `<div class="month-photo" style="display:flex;align-items:center;justify-content:center;color:#aaa;font-size:14px;">Thêm ảnh cho ${monthNames[m]}</div>`;
+    }
+
+    html += `
+      <div class="month-content">
+        <h3>${monthNames[m]} / 2027</h3>
+        <div class="lunar-year">Năm Đinh Mùi</div>
+        <table>
+          <tr>
     `;
 
     weekNames.forEach(w => {
@@ -92,12 +109,12 @@ function renderCalendar() {
 
     html += `</tr><tr>`;
 
-    // Ô trống trước ngày 1
+    // Ô trống đầu tháng
     for (let i = 0; i < firstDayOfWeek; i++) {
       html += `<td></td>`;
     }
 
-    // Tạo từng ngày
+    // Tạo từng ngày — CHỈ HIỂN THỊ NGÀY DƯƠNG + NGÀY ÂM, KHÔNG CÓ TÊN LỄ
     for (let d = 1; d <= totalDays; d++) {
       const cellPos = firstDayOfWeek + d - 1;
       if (cellPos % 7 === 0 && d !== 1) {
@@ -105,19 +122,15 @@ function renderCalendar() {
       }
 
       const lunar = getLunarDay(m, d);
-      const key = `${monthNumber}-${d}`;
-      const holidayText = holidays[key] || "";
       
       let cellClass = "";
-      if (lunar.day === 1) cellClass += " newmoon ";
-      if (lunar.day === 15) cellClass += " fullmoon ";
-      if (holidayText) cellClass += " holiday ";
+      if (lunar.day === 1) cellClass = "newmoon";
+      if (lunar.day === 15) cellClass = "fullmoon";
 
       html += `
-        <td class="${cellClass.trim()}">
+        <td class="${cellClass}">
           <span class="solar">${d}</span>
           <span class="lunar">${lunar.day}/${lunar.month}</span>
-          ${holidayText ? `<span class="holiday-text">${holidayText}</span>` : ""}
         </td>
       `;
     }
@@ -126,6 +139,7 @@ function renderCalendar() {
         </tr>
       </table>
       <div class="month-footer">FinMedia – FinCofes</div>
+      </div>
     `;
 
     monthDiv.innerHTML = html;
@@ -133,36 +147,18 @@ function renderCalendar() {
   }
 }
 
-// Xử lý ảnh
-photoInput.addEventListener("change", function () {
-  const file = this.files[0];
-  if (!file) return;
-
-  selectedPhoto = URL.createObjectURL(file);
-  previewImg.src = selectedPhoto;
-  previewImg.style.display = "block";
-
-  setTimeout(() => {
-    document.querySelectorAll(".month-photo").forEach(img => {
-      img.src = selectedPhoto;
-      img.style.display = "block";
-    });
-  }, 100);
-  
-  renderCalendar();
-});
-
-resetBtn.addEventListener("click", function () {
-  selectedPhoto = "";
-  photoInput.value = "";
-  previewImg.src = "";
-  previewImg.style.display = "none";
-  renderCalendar();
-});
-
+// Nút in
 printBtn.addEventListener("click", function () {
   window.print();
 });
 
+// Nút xóa tất cả ảnh
+resetAllBtn.addEventListener("click", function () {
+  monthPhotos = {};
+  document.querySelectorAll(".month-input").forEach(input => input.value = "");
+  renderCalendar();
+});
+
 // Khởi tạo
+buildUploadGrid();
 renderCalendar();
