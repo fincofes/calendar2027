@@ -1,62 +1,236 @@
-/* === SỬA kích thước ảnh === */
-.month-photo {
-  width: 100%;
-  height: 200px; /* Tăng từ 150px lên 200px */
-  object-fit: cover;
-  border-radius: 12px;
-  margin-bottom: 15px;
-  display: none;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
 }
 
-/* === Thêm style cho ngày lễ và ngày âm === */
+body {
+  background: #f3f6fb;
+  color: #1f2937;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  padding: 25px 20px;
+  background: linear-gradient(135deg, #0f2c52, #1d4ed8);
+  color: #fff;
+  border-radius: 16px;
+  margin-bottom: 25px;
+}
+
+.brand {
+  letter-spacing: 2px;
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 8px;
+  opacity: 0.9;
+}
+
+header h1 {
+  font-size: 30px;
+  margin-bottom: 5px;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.control-card {
+  background: #fff;
+  padding: 25px;
+  border-radius: 16px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.control-card h2 {
+  color: #0f2c52;
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+
+.control-card > p {
+  color: #6b7280;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.month-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.month-upload-item {
+  padding: 10px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.month-upload-item label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  color: #0f2c52;
+  margin-bottom: 6px;
+}
+
+.month-upload-item input[type="file"] {
+  font-size: 11px;
+  width: 100%;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#printBtn {
+  background: #c8102e;
+  color: white;
+}
+
+#resetAllBtn {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 25px;
+}
+
+.month {
+  background: #fff;
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.month-photo {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  display: block;
+  background: #f3f4f6;
+}
+
+.month-content {
+  padding: 18px;
+}
+
+.month h3 {
+  text-align: center;
+  color: #0f2c52;
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+.lunar-year {
+  text-align: center;
+  color: #c8102e;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #e5e7eb;
+  padding: 6px 4px;
+  text-align: center;
+  vertical-align: middle;
+  width: calc(100% / 7);
+}
+
+th {
+  background: #eef4ff;
+  color: #0f2c52;
+  font-size: 13px;
+  padding: 8px 4px;
+}
+
+td {
+  height: 52px;
+}
+
 .solar {
   font-weight: bold;
   font-size: 15px;
   display: block;
+  line-height: 1.3;
 }
 
 .lunar {
-  font-size: 11px;
-  color: #6b7280;
+  font-size: 10px;
+  color: #888;
   display: block;
-  margin-top: 2px;
-}
-
-.holiday-text {
-  font-size: 9px;
-  color: #c8102e;
-  display: block;
+  line-height: 1.2;
 }
 
 .newmoon {
-  background: #fff1f2;
+  background: #fff7f7;
 }
 
 .fullmoon {
-  background: #ecfeff;
+  background: #f0f9ff;
 }
 
-.holiday .solar {
-  color: #c8102e;
+.month-footer {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 11px;
+  color: #0f2c52;
+  font-weight: bold;
+  padding-top: 10px;
+  border-top: 1px dashed #eee;
 }
 
-/* === SỬA cho chế độ in === */
+footer {
+  text-align: center;
+  margin-top: 30px;
+  padding: 25px;
+  background: #0f2c52;
+  color: #fff;
+  border-radius: 16px;
+}
+
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
   body {
     background: white;
-    padding: 10px;
-    font-size: 11pt;
+    padding: 0;
   }
   
-  .control-card, footer {
+  header,
+  .control-card,
+  footer {
     display: none !important;
-  }
-  
-  header {
-    box-shadow: none;
-    border-radius: 0;
-    padding: 10px 0;
-    margin-bottom: 15px;
   }
   
   .calendar {
@@ -66,19 +240,23 @@
   .month {
     page-break-after: always;
     box-shadow: none;
-    border: 1px solid #ccc;
-    padding: 15px;
-    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    margin-bottom: 0;
   }
   
-  /* Quan trọng: Đảm bảo ảnh hiện đủ lớn khi in */
+  .month:last-child {
+    page-break-after: auto;
+  }
+  
   .month-photo {
-    display: block !important;
-    height: 180px !important;
-    max-height: 180px !important;
+    height: 240px !important;
+  }
+  
+  .month-content {
+    padding: 15px;
   }
   
   td {
-    height: 50px;
+    height: 48px;
   }
 }
