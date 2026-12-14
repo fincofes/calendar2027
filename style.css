@@ -60,15 +60,15 @@ main {
 
 .month-upload-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
   margin-bottom: 20px;
 }
 
 .month-upload-item {
-  padding: 10px;
+  padding: 12px;
   background: #f9fafb;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid #e5e7eb;
 }
 
@@ -77,12 +77,25 @@ main {
   font-size: 13px;
   font-weight: bold;
   color: #0f2c52;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .month-upload-item input[type="file"] {
   font-size: 11px;
   width: 100%;
+  margin-bottom: 8px;
+}
+
+.month-upload-item input[type="range"] {
+  width: 100%;
+  margin-top: 5px;
+}
+
+.month-upload-item .range-label {
+  font-size: 10px;
+  color: #888;
+  text-align: center;
+  margin-top: 3px;
 }
 
 .buttons {
@@ -125,12 +138,30 @@ button {
   overflow: hidden;
 }
 
-.month-photo {
+.month-photo-container {
   width: 100%;
   height: 260px;
-  object-fit: cover;
-  display: block;
+  overflow: hidden;
+  position: relative;
   background: #f3f4f6;
+}
+
+.month-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+  transition: transform 0.1s ease;
+}
+
+.month-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #aaa;
+  font-size: 14px;
 }
 
 .month-content {
@@ -248,7 +279,7 @@ footer {
     page-break-after: auto;
   }
   
-  .month-photo {
+  .month-photo-container {
     height: 240px !important;
   }
   
