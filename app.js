@@ -18,18 +18,21 @@ const lunarStart = [
   [8, 30], [9, 31], [10, 30], [10, 31]
 ];
 
-// Lưu ảnh & tỷ lệ zoom cho từng tháng
+// Lưu ảnh, vị trí và tỷ lệ cho từng tháng
 let monthData = {};
-
-// Khởi tạo dữ liệu 12 tháng
 for (let m = 0; m < 12; m++) {
   monthData[m] = {
     image: null,
-    scale: 1.0
+    scale: 1.0,
+    offsetX: 0,
+    offsetY: 0,
+    isDragging: false,
+    lastX: 0,
+    lastY: 0
   };
 }
 
-// Tạo giao diện tải ảnh + thanh trượt điều chỉnh kích thước
+// === GIAO DIỆN TẢI ẢNH ===
 function buildUploadGrid() {
   uploadGrid.innerHTML = "";
   for (let m = 0; m < 12; m++) {
@@ -38,46 +41,104 @@ function buildUploadGrid() {
     div.innerHTML = `
       <label>${monthNames[m]}</label>
       <input type="file" accept="image/*" data-month="${m}" class="month-input">
-      <div class="range-label">Kích thước ảnh</div>
+      <div class="range-label">🔍 Kích thước ảnh</div>
       <input type="range" min="100" max="300" value="100" data-month="${m}" class="scale-slider">
       <div class="range-label" id="scaleValue-${m}">100%</div>
     `;
     uploadGrid.appendChild(div);
   }
 
-  // Xử lý tải ảnh
+  // Tải ảnh
   document.querySelectorAll(".month-input").forEach(input => {
     input.addEventListener("change", function () {
       const m = parseInt(this.dataset.month);
       const file = this.files[0];
       if (file) {
         monthData[m].image = URL.createObjectURL(file);
+        monthData[m].offsetX = 0;
+        monthData[m].offsetY = 0;
+        monthData[m].scale = 1.0;
+        document.querySelector(`.scale-slider[data-month="${m}"]`).value = 100;
+        document.getElementById(`scaleValue-${m}`).textContent = "100%";
         renderCalendar();
       }
     });
   });
 
-  // Xử lý thanh trượt điều chỉnh kích thước
+  // Thanh trượt zoom
   document.querySelectorAll(".scale-slider").forEach(slider => {
     slider.addEventListener("input", function () {
       const m = parseInt(this.dataset.month);
       const value = parseInt(this.value);
       monthData[m].scale = value / 100;
       document.getElementById(`scaleValue-${m}`).textContent = value + "%";
-      updatePhotoScale(m);
+      updatePhotoTransform(m);
     });
   });
 }
 
-// Cập nhật tỷ lệ ảnh ngay lập tức
-function updatePhotoScale(monthIdx) {
+// === CẬP NHẬT VỊ TRÍ + KÍCH THƯỚC ẢNH ===
+function updatePhotoTransform(monthIdx) {
   const img = document.querySelector(`.month-photo[data-month="${monthIdx}"]`);
   if (img) {
-    img.style.transform = `scale(${monthData[monthIdx].scale})`;
+    const d = monthData[monthIdx];
+    img.style.transform = `translate(${d.offsetX}px, ${d.offsetY}px) scale(${d.scale})`;
   }
 }
 
-// Tính ngày âm
+// === KÉO DI CHUYỂN ẢNH ===
+function setupDrag(monthIdx) {
+  const container = document.querySelector(`.month-photo-container[data-month="${monthIdx}"]`);
+  if (!container) return;
+  
+  const d = monthData[monthIdx];
+
+  // Chuột xuống / chạm vào
+  const startHandler = (e) => {
+    d.isDragging = true;
+    const clientX = e.type === "mousedown" ? e.clientX : e.touches[0].clientX;
+    const clientY = e.type === "mousedown" ? e.clientY : e.touches[0].clientY;
+    d.lastX = clientX;
+    d.lastY = clientY;
+    container.style.cursor = "grabbing";
+  };
+
+  // Kéo di chuyển
+  const moveHandler = (e) => {
+    if (!d.isDragging) return;
+    e.preventDefault();
+    const clientX = e.type === "mousemove" ? e.clientX : e.touches[0].clientX;
+    const clientY = e.type === "mousemove" ? e.clientY : e.touches[0].clientY;
+    
+    const dx = clientX - d.lastX;
+    const dy = clientY - d.lastY;
+    
+    d.offsetX += dx;
+    d.offsetY += dy;
+    d.lastX = clientX;
+    d.lastY = clientY;
+    
+    updatePhotoTransform(monthIdx);
+  };
+
+  // Thả chuột / ngừng chạm
+  const endHandler = () => {
+    d.isDragging = false;
+    container.style.cursor = "move";
+  };
+
+  container.addEventListener("mousedown", startHandler);
+  document.addEventListener("mousemove", moveHandler);
+  document.addEventListener("mouseup", endHandler);
+  
+  container.addEventListener("touchstart", startHandler);
+  document.addEventListener("touchmove", moveHandler, { passive: false });
+  document.addEventListener("touchend", endHandler);
+  
+  container.style.cursor = "move";
+}
+
+// === TÍNH NGÀY ÂM ===
 function getLunarDay(monthIdx, daySolar) {
   const [startLunarDay, daysInMonth] = lunarStart[monthIdx];
   let lunarDay = startLunarDay + daySolar - 1;
@@ -94,25 +155,29 @@ function getLunarDay(monthIdx, daySolar) {
   return { day: lunarDay, month: lunarMonth };
 }
 
+// === TẠO LỊCH ===
 function renderCalendar() {
   calendarEl.innerHTML = "";
 
   for (let m = 0; m < 12; m++) {
     const firstDayOfWeek = new Date(2027, m, 1).getDay();
     const totalDays = lunarStart[m][1];
-    const data = monthData[m];
+    const d = monthData[m];
 
     const monthDiv = document.createElement("div");
     monthDiv.className = "month";
 
     let html = "";
     
-    // Khung ảnh với scale điều chỉnh được
-    html += `<div class="month-photo-container">`;
-    if (data.image) {
-      html += `<img class="month-photo" data-month="${m}" src="${data.image}" alt="${monthNames[m]}" style="transform: scale(${data.scale});">`;
+    // Khung ảnh tỷ lệ 16:9
+    html += `<div class="month-photo-container" data-month="${m}">`;
+    if (d.image) {
+      html += `
+        <img class="month-photo" data-month="${m}" src="${d.image}" alt="${monthNames[m]}"
+             style="transform: translate(${d.offsetX}px, ${d.offsetY}px) scale(${d.scale});">
+      `;
     } else {
-      html += `<div class="month-photo-placeholder">Thêm ảnh cho ${monthNames[m]}</div>`;
+      html += `<div class="month-photo-placeholder">📷 Thêm ảnh cho ${monthNames[m]}</div>`;
     }
     html += `</div>`;
 
@@ -136,13 +201,13 @@ function renderCalendar() {
     }
 
     // Tạo từng ngày
-    for (let d = 1; d <= totalDays; d++) {
-      const cellPos = firstDayOfWeek + d - 1;
-      if (cellPos % 7 === 0 && d !== 1) {
+    for (let day = 1; day <= totalDays; day++) {
+      const cellPos = firstDayOfWeek + day - 1;
+      if (cellPos % 7 === 0 && day !== 1) {
         html += `</tr><tr>`;
       }
 
-      const lunar = getLunarDay(m, d);
+      const lunar = getLunarDay(m, day);
       
       let cellClass = "";
       if (lunar.day === 1) cellClass = "newmoon";
@@ -150,7 +215,7 @@ function renderCalendar() {
 
       html += `
         <td class="${cellClass}">
-          <span class="solar">${d}</span>
+          <span class="solar">${day}</span>
           <span class="lunar">${lunar.day}/${lunar.month}</span>
         </td>
       `;
@@ -165,25 +230,32 @@ function renderCalendar() {
 
     monthDiv.innerHTML = html;
     calendarEl.appendChild(monthDiv);
+    
+    // Kích hoạt kéo di chuyển nếu có ảnh
+    if (d.image) {
+      setTimeout(() => setupDrag(m), 10);
+    }
   }
 }
 
-// Nút in
+// === NÚT IN ===
 printBtn.addEventListener("click", function () {
   window.print();
 });
 
-// Nút xóa tất cả ảnh
+// === NÚT XÓA TẤT CẢ ===
 resetAllBtn.addEventListener("click", function () {
   for (let m = 0; m < 12; m++) {
     monthData[m].image = null;
     monthData[m].scale = 1.0;
+    monthData[m].offsetX = 0;
+    monthData[m].offsetY = 0;
     document.querySelector(`.scale-slider[data-month="${m}"]`).value = 100;
     document.getElementById(`scaleValue-${m}`).textContent = "100%";
   }
   renderCalendar();
 });
 
-// Khởi tạo
+// === KHỞI TẠO ===
 buildUploadGrid();
 renderCalendar();
